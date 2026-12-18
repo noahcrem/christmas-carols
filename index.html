@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas carols</title>
+<meta name="claude:search" content="A mobile song sheet of Christmas carol lyrics for a sing-along. Guests tap a song in the list to open its words, use A− and A+ buttons to make the text bigger, and tap Back to return to the list. Large, high-contrast print in deep green and red, like a carol service booklet or hymn sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a14);--ink:light-dark(#111a14,#f4f1ea);--soft:light-dark(#4a564e,#b9c2bb);--green:light-dark(#0e4d2c,#0b3a21);--red:light-dark(#b3122e,#ff6b7f);--line:light-dark(#dfe6e1,#25362b);--card:light-dark(#f2f6f3,#17261d);--lyric:24px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:10px max(14px,env(safe-area-inset-left)) 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{min-height:48px;min-width:48px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:12px;font-weight:700;font-size:19px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{background:rgba(255,255,255,.18)}
+#back[hidden]{display:none}
+.size{display:flex;gap:6px}
+</style>
+<header>
+  <a id="back" class="btn" href="#songs" hidden aria-label="Back to song list">‹ Songs</a>
+  <h1 id="bar">Christmas carols</h1>
+  <div class="size" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Bigger text">A+</button>
+  </div>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:0 16px 60px}
+.hero{background:var(--green);color:#fff;margin:0 -16px;padding:22px 20px 34px;position:relative;overflow:hidden}
+.hero h2{font-size:clamp(34px,9vw,48px);line-height:1.05;margin:0 0 8px}
+.hero p{margin:0;font-size:19px;opacity:.92;max-width:30ch}
+.hero svg{position:absolute;right:-8px;bottom:-6px;width:130px;height:130px;opacity:.9}
+.tip{background:var(--card);border-radius:14px;padding:12px 16px;margin:18px 0 8px;font-size:17px;color:var(--soft)}
+ol.list{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+ol.list li{counter-increment:s;border-bottom:1px solid var(--line)}
+ol.list a{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 4px;text-decoration:none;font-size:calc(var(--lyric) * .95);font-weight:700;line-height:1.2}
+ol.list a::before{content:counter(s);flex:none;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:19px}
+ol.list a::after{content:"›";margin-left:auto;color:var(--soft);font-size:30px;font-weight:400}
+ol.list a small{display:block;font-weight:400;font-size:16px;color:var(--soft);margin-top:2px}
+</style>
+<main>
+  <section id="home">
+    <div class="hero">
+      <h2>Christmas carols</h2>
+      <p>Tap a song to open the words.</p>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 56,26 78,26 60,38 67,58 50,46 33,58 40,38 22,26 44,26" fill="#ffd34d"/><path d="M30 96 Q50 70 70 96Z" fill="#b3122e"/><circle cx="20" cy="70" r="4" fill="#fff"/><circle cx="84" cy="62" r="3" fill="#fff"/><circle cx="12" cy="40" r="2.5" fill="#fff"/></svg>
+    </div>
+    <p class="tip">Use <b>A+</b> at the top to make the words bigger.</p>
+    <ol class="list" id="list"></ol>
+  </section>
+
+<style>
+#song[hidden],#home[hidden]{display:none}
+#song h2{font-size:clamp(30px,8vw,44px);line-height:1.08;margin:22px 0 4px}
+#song .note{color:var(--soft);margin:0 0 10px;font-size:17px}
+.st{font-size:var(--lyric);line-height:1.5;margin:22px 0;white-space:pre-line}
+.st .n{display:block;font-size:.62em;font-weight:700;color:var(--red);margin-bottom:2px}
+.st.ch{border-left:6px solid var(--red);padding:6px 0 6px 16px;font-style:italic;background:var(--card);border-radius:0 12px 12px 0}
+.foot{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.foot a{flex:1 1 220px;min-height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;text-decoration:none;padding:10px 14px;text-align:center}
+.foot a[hidden]{display:none}
+.foot .back{background:var(--green);color:#fff}
+.foot .next{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+</style>
+  <article id="song" hidden>
+    <h2 id="title"></h2>
+    <p class="note" id="note"></p>
+    <div id="words"></div>
+    <div class="foot">
+      <a class="back" href="#songs">‹ Back to song list</a>
+      <a class="next" id="next" href="#"></a>
+    </div>
+  </article>
+</main>
+
+<script>
+{
+/* =========================================================
+   SONGS — to add a song, copy one block { ... }, paste it
+   where you want it in the list, and change the words.
+   To remove a song, delete its block.
+   - Leave a blank line between verses.
+   - Start the chorus with a line that says  Chorus:
+     It will be shown after every verse automatically.
+   - A song with empty lyrics (``) is hidden from guests.
+   ========================================================= */
+const SONGS = [
+
+{ title: "Joy to the World", lyrics: `
+Joy to the world, the Lord is come!
+Let earth receive her King;
+Let every heart prepare Him room,
+And heaven and nature sing,
+And heaven and nature sing,
+And heaven, and heaven, and nature sing.
+
+Joy to the earth, the Saviour reigns!
+Let men their songs employ;
+While fields and floods, rocks, hills and plains
+Repeat the sounding joy,
+Repeat the sounding joy,
+Repeat, repeat the sounding joy.
+
+No more let sins and sorrows grow,
+Nor thorns infest the ground;
+He comes to make His blessings flow
+Far as the curse is found,
+Far as the curse is found,
+Far as, far as the curse is found.
+
+He rules the world with truth and grace,
+And makes the nations prove
+The glories of His righteousness,
+And wonders of His love,
+And wonders of His love,
+And wonders, wonders of His love.
+` },
+
+{ title: "Silent Night", lyrics: `
+Silent night, holy night,
+All is calm, all is bright
+Round yon virgin mother and Child.
+Holy Infant so tender and mild,
+Sleep in heavenly peace,
+Sleep in heavenly peace.
+
+Silent night, holy night,
+Shepherds quake at the sight;
+Glories stream from heaven afar,
+Heavenly hosts sing Alleluia!
+Christ the Saviour is born!
+Christ the Saviour is born!
+
+Silent night, holy night,
+Son of God, love's pure light;
+Radiant beams from Thy holy face
+With the dawn of redeeming grace,
+Jesus, Lord, at Thy birth,
+Jesus, Lord, at Thy birth.
+` },
+
+{ title: "O Come, O Come, Emmanuel", lyrics: `
+O come, O come, Emmanuel,
+And ransom captive Israel,
+That mourns in lonely exile here
+Until the Son of God appear.
+
+Chorus:
+Rejoice! Rejoice! Emmanuel
+Shall come to thee, O Israel.
+
+O come, Thou Rod of Jesse, free
+Thine own from Satan's tyranny;
+From depths of hell Thy people save,
+And give them victory o'er the grave.
+
+O come, Thou Dayspring, come and cheer
+Our spirits by Thine advent here;
+Disperse the gloomy clouds of night,
+And death's dark shadows put to flight.
+
+O come, Thou Key of David, come,
+And open wide our heavenly home;
+Make safe the way that leads on high,
+And close the path to misery.
+` },
+
+{ title: "Hark! The Herald Angels Sing", lyrics: `
+Hark! the herald angels sing,
+"Glory to the newborn King;
+Peace on earth, and mercy mild,
+God and sinners reconciled!"
+Joyful, all ye nations, rise,
+Join the triumph of the skies;
+With th'angelic host proclaim,
+"Christ is born in Bethlehem!"
+
+Chorus:
+Hark! the herald angels sing,
+"Glory to the newborn King!"
+
+Christ, by highest heaven adored;
+Christ, the everlasting Lord;
+Late in time behold Him come,
+Offspring of a virgin's womb.
+Veiled in flesh the Godhead see;
+Hail th'incarnate Deity,
+Pleased as man with men to dwell,
+Jesus, our Emmanuel.
+
+Hail the heaven-born Prince of Peace!
+Hail the Sun of Righteousness!
+Light and life to all He brings,
+Risen with healing in His wings.
+Mild He lays His glory by,
+Born that man no more may die,
+Born to raise the sons of earth,
+Born to give them second birth.
+` },
+
+{ title: "O Holy Night", lyrics: `
+O holy night! The stars are brightly shining;
+It is the night of our dear Saviour's birth.
+Long lay the world in sin and error pining,
+Till He appeared and the soul felt its worth.
+A thrill of hope, the weary world rejoices,
+For yonder breaks a new and glorious morn.
+Fall on your knees! O hear the angel voices!
+O night divine, O night when Christ was born;
+O night divine, O night, O night divine!
+
+Led by the light of faith serenely beaming,
+With glowing hearts by His cradle we stand.
+So led by light of a star sweetly gleaming,
+Here come the wise men from Orient land.
+The King of kings lay thus in lowly manger,
+In all our trials born to be our friend.
+He knows our need, to our weakness is no stranger.
+Behold your King! Before Him lowly bend!
+Behold your King! Before Him lowly bend!
+
+Truly He taught us to love one another;
+His law is love and His gospel is peace.
+Chains shall He break, for the slave is our brother,
+And in His name all oppression shall cease.
+Sweet hymns of joy in grateful chorus raise we,
+Let all within us praise His holy name.
+Christ is the Lord! O praise His name forever!
+His power and glory evermore proclaim!
+His power and glory evermore proclaim!
+` },
+
+{ title: "O Come, All Ye Faithful", lyrics: `
+O come, all ye faithful,
+Joyful and triumphant,
+O come ye, O come ye to Bethlehem;
+Come and behold Him,
+Born the King of angels;
+
+Chorus:
+O come, let us adore Him,
+O come, let us adore Him,
+O come, let us adore Him,
+Christ the Lord.
+
+Sing, choirs of angels,
+Sing in exultation;
+Sing, all ye citizens of heaven above!
+Glory to God,
+Glory in the highest;
+
+Yea, Lord, we greet Thee,
+Born this happy morning;
+Jesus, to Thee be glory given;
+Word of the Father,
+Now in flesh appearing;
+` },
+
+{ title: "Come Let Us Adore Him", note: "", lyrics: `` },
+
+{ title: "Angels We Have Heard on High", note: "Phil Wickham version", lyrics: `
+Angels we have heard on high
+Sweetly singing o'er the plains,
+And the mountains in reply
+Echoing their joyous strains.
+
+Chorus:
+Gloria, in excelsis Deo!
+Gloria, in excelsis Deo!
+
+Shepherds, why this jubilee?
+Why your joyous strains prolong?
+What the gladsome tidings be
+Which inspire your heavenly song?
+
+Come to Bethlehem and see
+Him whose birth the angels sing;
+Come, adore on bended knee
+Christ the Lord, the newborn King.
+` },
+
+{ title: "The First Noel", lyrics: `
+The first Noel the angel did say
+Was to certain poor shepherds in fields as they lay;
+In fields where they lay keeping their sheep,
+On a cold winter's night that was so deep.
+
+Chorus:
+Noel, Noel, Noel, Noel,
+Born is the King of Israel.
+
+They looked up and saw a star
+Shining in the east beyond them far;
+And to the earth it gave great light,
+And so it continued both day and night.
+
+And by the light of that same star
+Three wise men came from country far;
+To seek for a king was their intent,
+And to follow the star wherever it went.
+
+Then let us all with one accord
+Sing praises to our heavenly Lord,
+That hath made heaven and earth of nought,
+And with His blood mankind hath bought.
+` },
+
+{ title: "We Wish You a Merry Christmas", lyrics: `
+We wish you a merry Christmas,
+We wish you a merry Christmas,
+We wish you a merry Christmas
+And a happy New Year!
+
+Chorus:
+Good tidings we bring
+To you and your kin;
+Good tidings for Christmas
+And a happy New Year!
+
+Oh, bring us some figgy pudding,
+Oh, bring us some figgy pudding,
+Oh, bring us some figgy pudding,
+And bring it right here!
+
+We won't go until we get some,
+We won't go until we get some,
+We won't go until we get some,
+So bring some out here!
+
+We wish you a merry Christmas,
+We wish you a merry Christmas,
+We wish you a merry Christmas
+And a happy New Year!
+` },
+
+{ title: "Feliz Navidad", lyrics: `` },
+
+];
+/* ===================== end of SONGS ===================== */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const songs = SONGS.filter(s => s.lyrics && s.lyrics.trim()).map(s => ({...s, id: slug(s.title)}));
+const $ = id => document.getElementById(id);
+
+$('list').innerHTML = songs.map(s =>
+  `<li><a href="#${s.id}"><span>${esc(s.title)}${s.note ? `<small>${esc(s.note)}</small>` : ''}</span></a></li>`
+).join('');
+
+function render(s) {
+  const blocks = s.lyrics.trim().split(/\n\s*\n/).map(b => b.trim());
+  let chorus = null; const verses = [];
+  for (const b of blocks) {
+    if (/^chorus:?\s*\n/i.test(b)) chorus = b.replace(/^chorus:?\s*\n/i, '');
+    else verses.push(b);
+  }
+  const ch = chorus ? `<div class="st ch"><span class="n">Chorus</span>${esc(chorus)}</div>` : '';
+  return verses.map((v, i) =>
+    `<div class="st">${verses.length > 1 ? `<span class="n">Verse ${i + 1}</span>` : ''}${esc(v)}</div>${ch}`
+  ).join('');
+}
+
+function route() {
+  const id = location.hash.slice(1);
+  const i = songs.findIndex(s => s.id === id);
+  const onSong = i >= 0;
+  $('home').hidden = onSong; $('song').hidden = !onSong; $('back').hidden = !onSong;
+  if (onSong) {
+    const s = songs[i];
+    $('title').textContent = s.title;
+    $('bar').textContent = s.title;
+    $('note').textContent = s.note || '';
+    $('words').innerHTML = render(s);
+    const n = songs[i + 1];
+    $('next').hidden = !n;
+    if (n) { $('next').href = '#' + n.id; $('next').textContent = 'Next: ' + n.title + ' ›'; }
+    window.scrollTo(0, 0);
+  } else {
+    $('bar').textContent = 'Christmas carols';
+    const last = sessionStore('last');
+    if (last && document.querySelector(`a[href="#${CSS.escape(last)}"]`)) {
+      document.querySelector(`a[href="#${CSS.escape(last)}"]`).scrollIntoView({block: 'center'});
+    } else window.scrollTo(0, 0);
+  }
+  if (onSong) sessionStore('last', songs[i].id);
+}
+
+function sessionStore(k, v) {
+  try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; }
+}
+
+/* text size */
+let size = 24;
+try { size = +localStorage.getItem('lyricSize') || 24; } catch (e) {}
+const setSize = v => {
+  size = Math.max(18, Math.min(44, v));
+  document.documentElement.style.setProperty('--lyric', size + 'px');
+  try { localStorage.setItem('lyricSize', size); } catch (e) {}
+};
+setSize(size);
+$('bigger').addEventListener('click', () => setSize(size + 3));
+$('smaller').addEventListener('click', () => setSize(size - 3));
+
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
